@@ -198,14 +198,15 @@ fn generate_ignition(
         attestation_key,
     };
 
-    let luks_root = "root";
+    let root_label = "root";
+    let luks_name = "luks-root";
 
-    let mut fs = Filesystem::new(format!("/dev/mapper/{luks_root}"));
+    let mut fs = Filesystem::new(format!("/dev/mapper/{luks_name}"));
     fs.format = Some("ext4".to_string());
-    fs.label = Some(luks_root.to_string());
+    fs.label = Some(root_label.to_string());
     fs.wipe_filesystem = Some(true);
 
-    let mut luks = Luks::new(luks_root.to_string());
+    let mut luks = Luks::new(luks_name.to_string());
     luks.clevis = Some(Clevis {
         custom: Some(ClevisCustom {
             config: Some(serde_json::to_string(&clevis_conf).unwrap()),
@@ -214,8 +215,9 @@ fn generate_ignition(
         }),
         ..Default::default()
     });
-    luks.device = Some(format!("/dev/disk/by-partlabel/{luks_root}"));
-    luks.label = Some(luks_root.to_string());
+
+    luks.device = Some(format!("/dev/disk/by-partlabel/{root_label}"));
+    luks.label = Some(luks_name.to_string());
     luks.wipe_volume = Some(true);
 
     let mut bind_unit = Unit::new("bind.service".to_string());
